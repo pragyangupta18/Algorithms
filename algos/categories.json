@@ -1,0 +1,17 @@
+[
+  {"id": "foundations", "title": "Foundations", "blurb": "Python data tools, SQL, probability, linear algebra, calculus and information theory: the base of every data science path.", "color": "#00796b", "icon": "school"},
+  {"id": "regression", "title": "Regression", "blurb": "Predict continuous values: lines, curves, regularisation and margins.", "color": "#1a73e8", "icon": "trending_up"},
+  {"id": "classification", "title": "Classification", "blurb": "Predict categories with distance, probability, margin and tree methods.", "color": "#d93025", "icon": "category"},
+  {"id": "ensemble", "title": "Ensemble Learning", "blurb": "Bagging, boosting, stacking: many weak models become one strong one.", "color": "#188038", "icon": "groups"},
+  {"id": "clustering", "title": "Clustering", "blurb": "Find structure without labels: centroid, hierarchical, density, model and graph based.", "color": "#f9ab00", "icon": "bubble_chart"},
+  {"id": "dimred", "title": "Dimensionality Reduction", "blurb": "Compress and visualise high-dimensional data: linear and manifold methods.", "color": "#9334e6", "icon": "compress"},
+  {"id": "anomaly", "title": "Anomaly Detection", "blurb": "Spot the points that do not belong.", "color": "#e8710a", "icon": "warning"},
+  {"id": "datascience", "title": "Data Science", "blurb": "Statistics, evaluation, feature engineering, time series, recommenders, drift and explainability.", "color": "#0b8043", "icon": "analytics"},
+  {"id": "deep", "title": "Deep Learning", "blurb": "Neural networks built from scratch in NumPy: MLP, CNN, RNN, LSTM, attention, GAN and more.", "color": "#a142f4", "icon": "hub"},
+  {"id": "genai", "title": "Generative AI & LLMs", "blurb": "How ChatGPT-style systems work: tokens, language models, decoding, a tiny GPT, RAG, diffusion, LoRA and RLHF.", "color": "#d01884", "icon": "auto_awesome"},
+  {"id": "rl", "title": "Reinforcement Learning", "blurb": "Agents that learn by trial and error: bandits, Q-learning, policy gradients.", "color": "#12b5cb", "icon": "sports_esports"},
+  {"id": "ai", "title": "Classical AI", "blurb": "Game search, constraint solving, planning, logic, Bayesian networks, fuzzy systems and computer vision.", "color": "#3949ab", "icon": "psychology"},
+  {"id": "probabilistic", "title": "Probabilistic Models", "blurb": "Bayes, Gaussian processes, Markov chains, HMMs and Kalman filters.", "color": "#c5221f", "icon": "casino"},
+  {"id": "optimization", "title": "Optimisation", "blurb": "Gradient methods and metaheuristics that search for the best solution.", "color": "#e37400", "icon": "tune"},
+  {"id": "classic", "title": "Classic Algorithms", "blurb": "Sorting, searching, graphs, dynamic programming and more, step by step.", "color": "#5f6368", "icon": "account_tree"}
+]

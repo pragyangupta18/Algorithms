@@ -1,0 +1,74 @@
+{
+  "stages": [
+    {
+      "id": "s1",
+      "title": "Python & data tools",
+      "weeks": "Weeks 1-3",
+      "goal": "Handle arrays, tables and databases fluently. Everything later builds on this.",
+      "algos": ["foundations/numpy_essentials", "foundations/pandas_essentials", "foundations/sql_basics", "classic/sorting", "classic/searching_hashing"]
+    },
+    {
+      "id": "s2",
+      "title": "Maths for ML",
+      "weeks": "Weeks 3-6",
+      "goal": "Probability, linear algebra, calculus and information theory: the language the models are written in.",
+      "algos": ["foundations/probability_distributions", "foundations/conditional_probability", "foundations/linear_algebra", "foundations/calculus_gradients", "foundations/information_theory"]
+    },
+    {
+      "id": "s3",
+      "title": "Statistics & exploring data",
+      "weeks": "Weeks 6-8",
+      "goal": "Look at data before modelling it: summaries, features, tests and honest evaluation.",
+      "algos": ["datascience/eda_feature_engineering", "datascience/hypothesis_testing", "datascience/model_evaluation", "probabilistic/bayesian_inference"]
+    },
+    {
+      "id": "s4",
+      "title": "Core machine learning",
+      "weeks": "Weeks 8-12",
+      "goal": "Fit and compare the classic predictors, and learn the bias-variance trade-off.",
+      "algos": ["regression/linear_regression", "regression/regularized_regression", "classification/logistic_regression", "classification/knn", "classification/naive_bayes", "classification/decision_tree", "classification/svm", "classification/classifier_comparison", "datascience/bias_variance_tuning", "datascience/class_imbalance"]
+    },
+    {
+      "id": "s5",
+      "title": "Ensembles & unsupervised learning",
+      "weeks": "Weeks 12-16",
+      "goal": "Combine models for accuracy, then find structure when there are no labels.",
+      "algos": ["ensemble/bagging", "ensemble/random_forest", "ensemble/adaboost", "ensemble/gradient_boosting", "ensemble/modern_boosting", "ensemble/stacking_voting", "clustering/kmeans", "clustering/hierarchical", "clustering/dbscan", "clustering/gmm", "dimred/pca", "dimred/tsne", "anomaly/outlier_detectors"]
+    },
+    {
+      "id": "s6",
+      "title": "Applied data science",
+      "weeks": "Weeks 16-20",
+      "goal": "Real-world problem types: forecasting, recommendations, text, and explaining and monitoring models.",
+      "algos": ["datascience/time_series", "datascience/recommender", "datascience/text_mining", "datascience/association_rules", "datascience/explainability", "datascience/drift_detection", "probabilistic/kalman_filter"]
+    },
+    {
+      "id": "s7",
+      "title": "Deep learning",
+      "weeks": "Weeks 20-26",
+      "goal": "Build neural networks from scratch: backprop, optimisers, CNNs, sequences, attention and generative models.",
+      "algos": ["deep/mlp_backprop", "deep/optimizers", "deep/activations_regularization", "deep/cnn", "deep/rnn", "deep/lstm", "deep/word_embeddings", "deep/attention_transformer", "dimred/autoencoder", "deep/vae", "deep/gan"]
+    },
+    {
+      "id": "s8",
+      "title": "Generative AI & LLMs",
+      "weeks": "Weeks 26-32",
+      "goal": "How ChatGPT-style systems work end to end: tokens, language models, training, retrieval, alignment and efficient serving.",
+      "algos": ["genai/bpe_tokenizer", "genai/ngram_language_model", "genai/decoding_strategies", "genai/tiny_gpt", "genai/rag_retrieval", "genai/vector_search", "genai/lora", "genai/rlhf", "genai/quantisation", "genai/diffusion"]
+    },
+    {
+      "id": "s9",
+      "title": "Decision-making & classical AI",
+      "weeks": "Weeks 32-38",
+      "goal": "Agents that search, plan, reason and learn from reward.",
+      "algos": ["ai/minimax_alphabeta", "ai/astar_planning", "ai/constraint_satisfaction", "ai/sat_dpll", "ai/bayesian_network", "ai/fuzzy_logic", "ai/computer_vision_basics", "rl/bandits", "rl/q_learning", "rl/sarsa_vs_qlearning", "rl/policy_gradient_dqn"]
+    },
+    {
+      "id": "s10",
+      "title": "Going deeper",
+      "weeks": "Ongoing",
+      "goal": "Optional topics that make you a stronger practitioner: optimisation, probabilistic models and algorithm design.",
+      "algos": ["optimization/gradient_descent", "optimization/newton_bfgs", "optimization/genetic_algorithm", "optimization/annealing_pso", "optimization/linear_programming", "probabilistic/mcmc", "probabilistic/gaussian_process", "probabilistic/hmm", "classic/graph_search", "classic/dynamic_programming", "classic/minimum_spanning_tree", "classic/fft", "classic/monte_carlo_life", "clustering/kmeans_variants", "clustering/divisive", "clustering/optics_hdbscan", "clustering/spectral", "clustering/meanshift_affinity_birch", "clustering/comparison", "dimred/kernel_pca_svd", "dimred/manifold_zoo", "dimred/lda_ica_nmf", "anomaly/statistical", "regression/polynomial_regression", "regression/support_vector_regression", "regression/tree_and_knn_regression", "regression/gradient_descent_regression", "classification/perceptron", "classification/lda_qda", "deep/som_hopfield"]
+    }
+  ]
+}
