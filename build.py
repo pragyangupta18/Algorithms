@@ -86,10 +86,12 @@ def main():
         sys.exit(1)
     for c in cats:
         c["count"] = sum(1 for a in algos if a["category"] == c["id"])
+    payload = json.dumps({"categories": cats, "algorithms": algos, "roadmap": roadmap}, separators=(",", ":"))
     OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(
-        json.dumps({"categories": cats, "algorithms": algos, "roadmap": roadmap}, separators=(",", ":"))
-    )
+    OUT.write_text(payload)
+    docs_out = ROOT / "docs" / "catalog.json"
+    if (ROOT / "docs").exists():
+        docs_out.write_text(payload)
     print(
         f"catalog.json: {len(algos)} algorithms in {len(cats)} categories, "
         f"{len(roadmap)} roadmap stages ({OUT.stat().st_size / 1024:.0f} KB)"
