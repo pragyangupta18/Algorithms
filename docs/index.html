@@ -54,6 +54,44 @@
 </div>
 
 <div id="lightbox" class="lightbox" hidden><img alt="Enlarged figure"><button class="icon-btn" aria-label="Close"><span class="ms">close</span></button></div>
+
+<!-- 2D Dataset Drawing Canvas Modal -->
+<div id="drawModal" class="modal-backdrop" hidden>
+  <div class="draw-dialog" role="dialog" aria-label="Draw Custom 2D Dataset">
+    <div class="draw-head">
+      <div class="draw-title"><span class="ms">gesture</span><b>2-D Dataset Playground</b></div>
+      <button class="icon-btn" id="closeDrawBtn" aria-label="Close drawing canvas"><span class="ms">close</span></button>
+    </div>
+    <div class="draw-toolbar">
+      <div class="tool-group">
+        <span class="tool-lbl">Class:</span>
+        <button class="pill-btn active" data-class="0" id="drawClass0"><i style="background:#1a73e8"></i> Class 0 (Blue)</button>
+        <button class="pill-btn" data-class="1" id="drawClass1"><i style="background:#ea4335"></i> Class 1 (Red)</button>
+        <button class="pill-btn" data-class="2" id="drawClass2"><i style="background:#34a853"></i> Class 2 (Green)</button>
+      </div>
+      <div class="tool-group">
+        <span class="tool-lbl">Presets:</span>
+        <button class="pill-btn" id="presetMoons">Two Moons</button>
+        <button class="pill-btn" id="presetCircles">Circles</button>
+        <button class="pill-btn" id="presetBlobs">3 Blobs</button>
+        <button class="pill-btn" id="presetSpirals">Spirals</button>
+        <button class="pill-btn" id="presetOutliers">Outliers</button>
+        <button class="pill-btn text-btn" id="clearDrawBtn"><span class="ms">delete</span> Clear</button>
+      </div>
+    </div>
+    <div class="draw-body">
+      <canvas id="paintCanvas" width="600" height="380"></canvas>
+      <div class="draw-hint">Click and drag on the plane to paint custom data points. Switch classes above to draw non-linear boundaries.</div>
+    </div>
+    <div class="draw-footer">
+      <span id="drawPointCount" class="point-count">0 points</span>
+      <div class="spacer"></div>
+      <button class="btn" id="cancelDrawBtn">Cancel</button>
+      <button class="btn filled" id="injectDataBtn"><span class="ms">play_arrow</span> Inject Data & Run</button>
+    </div>
+  </div>
+</div>
+
 <div id="snack" class="snack" role="status" aria-live="polite"></div>
 
 <script src="js/app.js"></script>

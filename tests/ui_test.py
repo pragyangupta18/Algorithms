@@ -69,6 +69,20 @@ with sync_playwright() as p:
     check("syntax highlighting present", pg.locator("#hl .t-kw").count() > 3)
     check("line numbers present", pg.inner_text("#gutter").startswith("1\n2"))
     check("mark completed button on algo page", pg.is_visible("#markDoneBtn"))
+    check("official docs link present", pg.is_visible("a.doc-btn") and "scikit-learn.org" in pg.get_attribute("a.doc-btn", "href"))
+    check("parameter slider bar visible", pg.is_visible("#paramBar") and pg.locator("#paramBar .param-slider").count() >= 1)
+    check("share and notebook buttons present", pg.is_visible("#shareBtn") and pg.is_visible("#ipynbBtn"))
+    check("draw data button present", pg.is_visible("#openDrawBtn"))
+
+    # 5b. Interactive 2D Drawing Canvas
+    pg.click("#openDrawBtn")
+    pg.wait_for_selector("#drawModal:not([hidden])")
+    check("2D dataset modal opens", pg.is_visible("#drawModal"))
+    pg.click("#presetCircles")
+    check("preset circles loaded", "points" in pg.inner_text("#drawPointCount"))
+    pg.click("#injectDataBtn")
+    pg.wait_for_selector("#drawModal", state="hidden")
+    check("dataset injected into code", "Custom Drawn Dataset" in pg.input_value("#ta"))
 
     # editor behaviours
     pg.click("#ta")
@@ -174,7 +188,14 @@ with sync_playwright() as p:
     check("theme persists after reload", pg.evaluate("document.documentElement.dataset.theme") == "dark")
     pg.click("#themeBtn")
 
-    # 12. Mobile
+    # 12. Algorithm Arena Battle
+    pg.goto(BASE + "/#/arena")
+    pg.wait_for_selector(".arena-wrap")
+    check("arena page renders", "Algorithm Arena" in pg.inner_text(".arena-header h1"))
+    check("arena has algorithm selectors", pg.is_visible("#arenaSel1") and pg.is_visible("#arenaSel2"))
+    pg.screenshot(path=f"{OUT}/arena.png")
+
+    # 13. Mobile
     m = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
     mp = m.new_page()
     mp.on("pageerror", lambda e: errors.append("mobile: " + str(e)))

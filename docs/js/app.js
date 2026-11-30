@@ -64,6 +64,7 @@
     d.innerHTML =
       `<a class="navitem" data-nav="home" href="#/">${ms("home")}Home</a>` +
       `<a class="navitem" data-nav="roadmap" href="#/roadmap">${ms("map")}Roadmap<span class="n pill">New</span></a>` +
+      `<a class="navitem" data-nav="arena" href="#/arena">${ms("swords")}Arena Battle<span class="n pill">VS</span></a>` +
       `<h6>Topics</h6>` +
       DATA.categories
         .map(
@@ -75,6 +76,8 @@
   function markNav(special, catId, algoId) {
     $("#drawer [data-nav=home]").classList.toggle("active", special === "home");
     $("#drawer [data-nav=roadmap]").classList.toggle("active", special === "roadmap");
+    const ar = $("#drawer [data-nav=arena]");
+    if (ar) ar.classList.toggle("active", special === "arena");
     document.querySelectorAll("#drawer [data-cat]").forEach((el) => {
       const on = el.dataset.cat === catId;
       $(".navitem", el).classList.toggle("active", on && !algoId);
@@ -89,11 +92,15 @@
   function route() {
     stopIfRunning(true);
     closeNav();
-    const h = location.hash.replace(/^#\/?/, "");
+    const full = location.hash.replace(/^#\/?/, "");
+    const [pathPart, queryPart] = full.split("?");
+    const params = new URLSearchParams(queryPart || "");
+    const h = pathPart;
     const m = $("#main");
     let view;
     if (h === "roadmap") view = roadmapView();
-    else if (h.startsWith("a/") && ALGOS[h.slice(2)]) view = algoView(ALGOS[h.slice(2)]);
+    else if (h === "arena") view = arenaView();
+    else if (h.startsWith("a/") && ALGOS[h.slice(2)]) view = algoView(ALGOS[h.slice(2)], params.get("c"));
     else if (h.startsWith("c/") && CATS[h.slice(2)]) view = catView(CATS[h.slice(2)]);
     else view = homeView();
     document.title = view.title;
@@ -291,16 +298,22 @@
   }
 
   /* ---------------- Algorithm page ---------------- */
-  function algoView(a) {
+  function algoView(a, customCodeB64) {
     const c = CATS[a.category], idx = ORDER.indexOf(a), prev = ORDER[idx - 1], next = ORDER[idx + 1];
     const li = (arr) => arr.map((x) => `<li>${esc(x)}</li>`).join("");
     const done = isCompleted(a.id);
+    const hasDraw = ["classification", "clustering", "regression", "anomaly", "dimred"].includes(a.category);
     return {
       title: `${a.title} · AlgoLab`, cat: a.category, algo: a.id,
       html: `<div class="crumbs"><a href="#/">Home</a>${ms("chevron_right")}<a href="#/c/${c.id}">${esc(c.title)}</a>${ms("chevron_right")}<span>${esc(a.title)}</span></div>
         <div class="page-head" style="--c:${c.color}"><div class="tile">${ms(c.icon)}</div><div>
-          <div class="page-head-top"><h1>${esc(a.title)}</h1>
-            <button class="btn mark-btn ${done ? "done" : ""}" id="markDoneBtn">${ms(done ? "check_circle" : "radio_button_unchecked")}<span>${done ? "Completed" : "Mark completed"}</span></button>
+          <div class="page-head-top">
+            <h1>${esc(a.title)}</h1>
+            <div class="page-head-actions">
+              ${a.docs_url ? `<a class="btn doc-btn" href="${a.docs_url}" target="_blank" rel="noopener noreferrer" title="View official reference documentation">${ms("open_in_new")}<span>Docs</span></a>` : ""}
+              ${hasDraw ? `<button class="btn" id="openDrawBtn" title="Draw custom 2D dataset points">${ms("gesture")}<span>Draw Data</span></button>` : ""}
+              <button class="btn mark-btn ${done ? "done" : ""}" id="markDoneBtn">${ms(done ? "check_circle" : "radio_button_unchecked")}<span>${done ? "Completed" : "Mark completed"}</span></button>
+            </div>
           </div>
           <p>${esc(a.summary)}</p>
           <div class="tags"><span class="chip lvl-${a.level}">${a.level}</span><span class="chip">${esc(a.family)}</span>${a.tags.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div></div></div>
@@ -310,34 +323,133 @@
           <div class="panel pad cons"><h4>${ms("thumb_down")}Limitations</h4><ul>${li(a.cons) || "<li>None listed.</li>"}</ul></div>
         </section>
         <section class="workspace" aria-label="Code and output">
-          <div class="panel"><div class="panel-bar"><div class="title">${ms("code")}Python <span class="mod" id="mod" hidden>edited</span></div>
-            <button class="tbtn" id="resetBtn" title="Restore original code">${ms("restart_alt")}<span>Reset</span></button>
-            <button class="tbtn" id="copyBtn" title="Copy code">${ms("content_copy")}<span>Copy</span></button>
-            <button class="tbtn" id="dlBtn" title="Download .py">${ms("download")}</button>
-            <button class="runbtn" id="runBtn" title="Run (Ctrl/Cmd + Enter)">${ms("play_arrow")}<span>Run</span></button></div>
-            <div class="editor-scroll" id="editorScroll"><div class="gutter" id="gutter"></div><div class="code-wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor"></textarea></div></div></div>
-          <div class="panel out"><div class="panel-bar"><div class="title">${ms("monitoring")}Output <span id="time" style="color:var(--muted);font-weight:400"></span></div>
-            <button class="tbtn" id="clrBtn" title="Clear output">${ms("delete_sweep")}<span>Clear</span></button></div>
-            <div class="out-body" id="out"><div class="placeholder">${ms("play_circle")}<b>Press Run to see it work</b><span>The first run downloads Python (about 30 MB, then cached).<br>Edit the code freely, it runs in your browser.</span></div></div></div>
+          <div class="panel">
+            <div class="panel-bar">
+              <div class="title">${ms("code")}Python <span class="mod" id="mod" hidden>edited</span></div>
+              <button class="tbtn" id="resetBtn" title="Restore original code">${ms("restart_alt")}<span>Reset</span></button>
+              <button class="tbtn" id="shareBtn" title="Copy shareable link">${ms("share")}<span>Share</span></button>
+              <button class="tbtn" id="ipynbBtn" title="Export as Jupyter Notebook">${ms("menu_book")}<span>Notebook</span></button>
+              <button class="tbtn" id="copyBtn" title="Copy code">${ms("content_copy")}<span>Copy</span></button>
+              <button class="tbtn" id="dlBtn" title="Download .py">${ms("download")}</button>
+              <button class="runbtn" id="runBtn" title="Run (Ctrl/Cmd + Enter)">${ms("play_arrow")}<span>Run</span></button>
+            </div>
+            <div id="paramBar" class="param-bar" hidden></div>
+            <div class="editor-scroll" id="editorScroll"><div class="gutter" id="gutter"></div><div class="code-wrap"><pre id="hl" aria-hidden="true"></pre><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code editor"></textarea></div></div>
+          </div>
+          <div class="panel out">
+            <div class="panel-bar">
+              <div class="title">${ms("monitoring")}Output <span id="time" style="color:var(--muted);font-weight:400"></span></div>
+              <button class="tbtn" id="clrBtn" title="Clear output">${ms("delete_sweep")}<span>Clear</span></button>
+            </div>
+            <div class="out-body" id="out"><div class="placeholder">${ms("play_circle")}<b>Press Run to see it work</b><span>The first run downloads Python (about 30 MB, then cached).<br>Edit the code freely, it runs in your browser.</span></div></div>
+          </div>
         </section>
         <nav class="pager" aria-label="More algorithms">${prev ? `<a href="#/a/${prev.id}"><small>← Previous</small><span>${esc(prev.title)}</span></a>` : "<span></span>"}${next ? `<a class="next" href="#/a/${next.id}"><small>Next →</small><span>${esc(next.title)}</span></a>` : ""}</nav>`,
-      after: () => wireEditor(a),
+      after: () => wireEditor(a, customCodeB64),
     };
   }
 
-  function wireEditor(a) {
+  function wireEditor(a, customCodeB64) {
     const ta = $("#ta"), hl = $("#hl"), gut = $("#gutter"), key = "algolab-code:" + a.id;
-    const saved = localStorage.getItem(key);
-    ta.value = saved != null ? saved : a.code;
+    let initialCode = a.code;
+    if (customCodeB64) {
+      try { initialCode = decodeURIComponent(atob(customCodeB64)); } catch (e) {}
+    } else {
+      const saved = localStorage.getItem(key);
+      if (saved != null) initialCode = saved;
+    }
+    ta.value = initialCode;
+
     const render = () => {
       hl.innerHTML = highlight(ta.value) + "\n";
       gut.textContent = Array.from({ length: ta.value.split("\n").length }, (_, i) => i + 1).join("\n");
       const edited = ta.value !== a.code;
       $("#mod").hidden = !edited;
       edited ? localStorage.setItem(key, ta.value) : localStorage.removeItem(key);
+      syncParamBarValues();
     };
+
+    let debounceTimer = null;
+    const triggerAutoRun = () => {
+      const auto = $("#paramAutoRun");
+      if (auto && auto.checked) {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => { if (!state.running) run(a); }, 400);
+      }
+    };
+
+    /* Hyperparameter Sliders */
+    const PARAM_SPECS = [
+      { key: "centers", name: "Clusters (centers)", min: 2, max: 8, step: 1, rx: /(\bcenters\s*=\s*)(\d+)/ },
+      { key: "cluster_std", name: "Cluster Std", min: 0.2, max: 3.0, step: 0.1, rx: /(\bcluster_std\s*=\s*)([0-9.]+)/ },
+      { key: "noise", name: "Noise", min: 0.0, max: 1.0, step: 0.05, rx: /([a-zA-Z0-9_]*noise\s*=\s*)([0-9.]+)/ },
+      { key: "k", name: "k (Neighbors/Clusters)", min: 1, max: 30, step: 1, rx: /(\b(?:k|n_clusters|n_neighbors)\s*=\s*)(\d+)/ },
+      { key: "lr", name: "Learning Rate", min: 0.01, max: 2.0, step: 0.05, rx: /(\b(?:lr|learning_rate)\s*=\s*)([0-9.]+)/ },
+      { key: "gamma", name: "Gamma", min: 0.001, max: 2.0, step: 0.05, rx: /(\bgamma\s*=\s*)([0-9.]+)/ },
+      { key: "C", name: "C (Reg)", min: 0.1, max: 20.0, step: 0.5, rx: /(\bC\s*=\s*)([0-9.]+)/ },
+      { key: "n_estimators", name: "Estimators", min: 5, max: 100, step: 5, rx: /(\bn_estimators\s*=\s*)(\d+)/ },
+      { key: "max_depth", name: "Max Depth", min: 1, max: 15, step: 1, rx: /(\bmax_depth\s*=\s*)(\d+)/ },
+      { key: "eps", name: "Eps", min: 0.05, max: 1.5, step: 0.05, rx: /(\beps\s*=\s*)([0-9.]+)/ },
+      { key: "epochs", name: "Epochs", min: 10, max: 800, step: 20, rx: /(\b(?:epochs|max_iter)\s*=\s*)(\d+)/ },
+      { key: "temperature", name: "Temperature", min: 0.1, max: 2.0, step: 0.1, rx: /(\b(?:temp|temperature)\s*=\s*)([0-9.]+)/ },
+      { key: "r", name: "Rank (r)", min: 1, max: 16, step: 1, rx: /(\b(?:r|rank)\s*=\s*)(\d+)/ },
+      { key: "nprobe", name: "IVF nprobe", min: 1, max: 32, step: 1, rx: /(\bnprobe\s*=\s*)(\d+)/ },
+    ];
+
+    let activeParams = [];
+    function buildParamBar() {
+      const pbar = $("#paramBar");
+      if (!pbar) return;
+      activeParams = PARAM_SPECS.filter((p) => p.rx.test(ta.value)).slice(0, 4);
+      if (!activeParams.length) { pbar.hidden = true; return; }
+      pbar.hidden = false;
+      let html = `<span class="param-bar-title">${ms("tune")}Live Tweaker:</span>`;
+      activeParams.forEach((p) => {
+        const m = ta.value.match(p.rx);
+        const val = m ? parseFloat(m[2]) : p.min;
+        html += `<div class="param-group">
+          <span class="param-lbl">${p.name}:</span>
+          <input type="range" class="param-slider" data-key="${p.key}" min="${p.min}" max="${p.max}" step="${p.step}" value="${val}">
+          <span class="param-val" id="pval_${p.key}">${val}</span>
+        </div>`;
+      });
+      html += `<label class="param-autorun"><input type="checkbox" id="paramAutoRun" checked> Auto-run on tweak</label>`;
+      pbar.innerHTML = html;
+
+      pbar.querySelectorAll(".param-slider").forEach((sl) => {
+        sl.addEventListener("input", (e) => {
+          const k_ = e.target.dataset.key;
+          const v_ = parseFloat(e.target.value);
+          $(`#pval_${k_}`).textContent = v_;
+          const spec = PARAM_SPECS.find((s) => s.key === k_);
+          if (spec) {
+            ta.value = ta.value.replace(spec.rx, `$1${v_}`);
+            render();
+            triggerAutoRun();
+          }
+        });
+      });
+    }
+
+    function syncParamBarValues() {
+      activeParams.forEach((p) => {
+        const m = ta.value.match(p.rx);
+        if (m) {
+          const val = parseFloat(m[2]);
+          const sl = $(`#paramBar input[data-key="${p.key}"]`);
+          if (sl && parseFloat(sl.value) !== val) {
+            sl.value = val;
+            const pv = $(`#pval_${p.key}`);
+            if (pv) pv.textContent = val;
+          }
+        }
+      });
+    }
+
     render();
-    ta.addEventListener("input", render);
+    buildParamBar();
+
+    ta.addEventListener("input", () => { render(); buildParamBar(); });
     ta.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(a); return; }
       const s = ta.selectionStart, en = ta.selectionEnd, v = ta.value;
@@ -364,15 +476,23 @@
         set(v.slice(0, ls) + out + v.slice(le), ls, ls + out.length);
       }
     });
+
     $("#runBtn").onclick = () => (state.running ? stopIfRunning() : run(a));
-    $("#resetBtn").onclick = () => { ta.value = a.code; render(); snack("Original code restored"); };
+    $("#resetBtn").onclick = () => { ta.value = a.code; render(); buildParamBar(); snack("Original code restored"); };
     $("#copyBtn").onclick = () => navigator.clipboard.writeText(ta.value).then(() => snack("Code copied"), () => snack("Copy failed"));
     $("#dlBtn").onclick = () => {
       const l = document.createElement("a");
       l.href = URL.createObjectURL(new Blob([ta.value], { type: "text/x-python" }));
       l.download = a.id.replace("/", "_") + ".py"; l.click(); URL.revokeObjectURL(l.href);
     };
+    $("#shareBtn").onclick = () => {
+      const b64 = btoa(encodeURIComponent(ta.value));
+      const url = `${location.origin}${location.pathname}#/a/${a.id}?c=${b64}`;
+      navigator.clipboard.writeText(url).then(() => snack("Shareable link copied to clipboard!"), () => snack("Copy failed"));
+    };
+    $("#ipynbBtn").onclick = () => exportIpynb(a, ta.value);
     $("#clrBtn").onclick = () => { if (!state.running) { $("#out").innerHTML = ""; $("#time").textContent = ""; } };
+
     const mbtn = $("#markDoneBtn");
     if (mbtn) {
       mbtn.onclick = () => {
@@ -382,7 +502,334 @@
         snack(d ? "Marked as completed" : "Marked as incomplete");
       };
     }
+
+    const drawBtn = $("#openDrawBtn");
+    if (drawBtn) {
+      drawBtn.onclick = () => openDrawModal(a, (injectedCode) => {
+        ta.value = injectedCode;
+        render();
+        buildParamBar();
+      });
+    }
+
     state.cur = a;
+  }
+
+  /* ---------------- Jupyter Notebook (.ipynb) Exporter ---------------- */
+  function exportIpynb(a, code) {
+    const nb = {
+      cells: [
+        {
+          cell_type: "markdown",
+          metadata: {},
+          source: [
+            `# ${a.title}\n\n`,
+            `**Category:** ${a.category} | **Family:** ${a.family} | **Level:** ${a.level}\n\n`,
+            `### Summary\n${a.summary}\n\n`,
+            `### The Idea\n${a.idea}\n\n`,
+            a.complexity ? `**Complexity:** \`${a.complexity}\`\n\n` : "",
+            `---\n\n`,
+            `*Exported from [AlgoLab](https://pragyangupta18.github.io/Algorithms/#/a/${a.id}) | [Official Documentation](${a.docs_url})*`,
+          ],
+        },
+        {
+          cell_type: "code",
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: [
+            "# Setup plotting style\n",
+            "%matplotlib inline\n",
+            "import matplotlib.pyplot as plt\n",
+            "import numpy as np\n",
+            "plt.rcParams.update({'figure.figsize': (8, 4.8), 'figure.dpi': 110})\n",
+          ],
+        },
+        {
+          cell_type: "code",
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: code.split("\n").map((line, i, arr) => (i < arr.length - 1 ? line + "\n" : line)),
+        },
+      ],
+      metadata: {
+        language_info: { name: "python", version: "3.11" },
+        kernelspec: { display_name: "Python 3", language: "python", name: "python3" },
+      },
+      nbformat: 4,
+      nbformat_minor: 4,
+    };
+    const l = document.createElement("a");
+    l.href = URL.createObjectURL(new Blob([JSON.stringify(nb, null, 2)], { type: "application/x-ipynb+json" }));
+    l.download = a.id.replace("/", "_") + ".ipynb";
+    l.click();
+    URL.revokeObjectURL(l.href);
+    snack("Jupyter Notebook downloaded (.ipynb)");
+  }
+
+  /* ---------------- 2D Dataset Drawing Canvas ---------------- */
+  let drawState = { points: [], currentClass: 0, canvas: null, ctx: null, isDrawing: false };
+
+  function initDrawCanvas() {
+    const cvs = $("#paintCanvas");
+    if (!cvs) return;
+    drawState.canvas = cvs;
+    drawState.ctx = cvs.getContext("2d");
+
+    const addPoint = (evt) => {
+      const rect = cvs.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      // map to [-2.5, 2.5]
+      const nx = ((px / cvs.width) * 5.0 - 2.5).toFixed(3);
+      const ny = (-((py / cvs.height) * 5.0 - 2.5)).toFixed(3);
+      drawState.points.push({ x: parseFloat(nx), y: parseFloat(ny), c: drawState.currentClass, px, py });
+      drawPoints();
+    };
+
+    cvs.onmousedown = (e) => { drawState.isDrawing = true; addPoint(e); };
+    window.addEventListener("mousemove", (e) => { if (drawState.isDrawing) addPoint(e); });
+    window.addEventListener("mouseup", () => { drawState.isDrawing = false; });
+
+    cvs.ontouchstart = (e) => { drawState.isDrawing = true; addPoint(e); e.preventDefault(); };
+    cvs.ontouchmove = (e) => { if (drawState.isDrawing) addPoint(e); e.preventDefault(); };
+    cvs.ontouchend = () => { drawState.isDrawing = false; };
+
+    // Class selection
+    [0, 1, 2].forEach((k) => {
+      const btn = $(`#drawClass${k}`);
+      if (btn) {
+        btn.onclick = () => {
+          drawState.currentClass = k;
+          $("#drawModal .tool-group button[data-class]").forEach((b) => b.classList.toggle("active", parseInt(b.dataset.class) === k));
+        };
+      }
+    });
+
+    $("#clearDrawBtn").onclick = () => { drawState.points = []; drawPoints(); };
+    $("#presetMoons").onclick = () => loadPresetMoons();
+    $("#presetCircles").onclick = () => loadPresetCircles();
+    $("#presetBlobs").onclick = () => loadPresetBlobs();
+    $("#presetSpirals").onclick = () => loadPresetSpirals();
+    $("#presetOutliers").onclick = () => loadPresetOutliers();
+    $("#closeDrawBtn").onclick = () => { $("#drawModal").hidden = true; };
+    $("#cancelDrawBtn").onclick = () => { $("#drawModal").hidden = true; };
+  }
+
+  function drawPoints() {
+    const { canvas: cvs, ctx, points } = drawState;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+
+    // grid lines
+    ctx.strokeStyle = document.documentElement.dataset.theme === "dark" ? "#3c4043" : "#e8eaed";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cvs.width / 2, 0); ctx.lineTo(cvs.width / 2, cvs.height);
+    ctx.moveTo(0, cvs.height / 2); ctx.lineTo(cvs.width, cvs.height / 2);
+    ctx.stroke();
+
+    const COLORS = ["#1a73e8", "#ea4335", "#34a853"];
+    points.forEach((p) => {
+      const px = ((p.x + 2.5) / 5.0) * cvs.width;
+      const py = ((-p.y + 2.5) / 5.0) * cvs.height;
+      ctx.fillStyle = COLORS[p.c] || "#1a73e8";
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    const pc = $("#drawPointCount");
+    if (pc) pc.textContent = `${points.length} points (${points.filter((p) => p.c === 0).length} C0, ${points.filter((p) => p.c === 1).length} C1${points.some((p) => p.c === 2) ? `, ${points.filter((p) => p.c === 2).length} C2` : ""})`;
+  }
+
+  function loadPresetMoons() {
+    drawState.points = [];
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * Math.PI;
+      drawState.points.push({ x: Math.cos(a) - 0.5 + (Math.random() - 0.5) * 0.15, y: Math.sin(a) - 0.2 + (Math.random() - 0.5) * 0.15, c: 0 });
+      drawState.points.push({ x: 1 - Math.cos(a) - 0.5 + (Math.random() - 0.5) * 0.15, y: 1 - Math.sin(a) - 0.7 + (Math.random() - 0.5) * 0.15, c: 1 });
+    }
+    drawPoints();
+  }
+
+  function loadPresetCircles() {
+    drawState.points = [];
+    for (let i = 0; i < 50; i++) {
+      const a = Math.random() * Math.PI * 2;
+      drawState.points.push({ x: 0.6 * Math.cos(a) + (Math.random() - 0.5) * 0.15, y: 0.6 * Math.sin(a) + (Math.random() - 0.5) * 0.15, c: 0 });
+      drawState.points.push({ x: 1.8 * Math.cos(a) + (Math.random() - 0.5) * 0.2, y: 1.8 * Math.sin(a) + (Math.random() - 0.5) * 0.2, c: 1 });
+    }
+    drawPoints();
+  }
+
+  function loadPresetBlobs() {
+    drawState.points = [];
+    const centers = [[-1.2, -1.0, 0], [1.2, -0.8, 1], [0.0, 1.4, 2]];
+    centers.forEach(([cx, cy, cl]) => {
+      for (let i = 0; i < 30; i++) {
+        drawState.points.push({ x: cx + (Math.random() - 0.5) * 0.8, y: cy + (Math.random() - 0.5) * 0.8, c: cl });
+      }
+    });
+    drawPoints();
+  }
+
+  function loadPresetSpirals() {
+    drawState.points = [];
+    for (let i = 0; i < 45; i++) {
+      const r = (i / 45) * 2.0;
+      const t = 1.6 * r * Math.PI;
+      drawState.points.push({ x: r * Math.cos(t) + (Math.random() - 0.5) * 0.1, y: r * Math.sin(t) + (Math.random() - 0.5) * 0.1, c: 0 });
+      drawState.points.push({ x: -r * Math.cos(t) + (Math.random() - 0.5) * 0.1, y: -r * Math.sin(t) + (Math.random() - 0.5) * 0.1, c: 1 });
+    }
+    drawPoints();
+  }
+
+  function loadPresetOutliers() {
+    drawState.points = [];
+    for (let i = 0; i < 60; i++) {
+      drawState.points.push({ x: (Math.random() - 0.5) * 1.2, y: (Math.random() - 0.5) * 1.2, c: 0 });
+    }
+    // 6 extreme outliers
+    [[-2.2, -2.1, 1], [2.3, 2.2, 1], [-2.1, 2.3, 1], [2.2, -2.0, 1]].forEach(([x, y, c]) => drawState.points.push({ x, y, c }));
+    drawPoints();
+  }
+
+  function openDrawModal(a, onInject) {
+    const modal = $("#drawModal");
+    if (!modal) return;
+    initDrawCanvas();
+    if (!drawState.points.length) loadPresetMoons();
+    modal.hidden = false;
+
+    $("#injectDataBtn").onclick = () => {
+      if (!drawState.points.length) { snack("Please draw at least a few points first!"); return; }
+      modal.hidden = true;
+      const pts = drawState.points;
+      const xStr = pts.map((p) => `    [${p.x}, ${p.y}]`).join(",\n");
+      const yStr = pts.map((p) => p.c).join(", ");
+      const dataSnippet = `# Custom Drawn Dataset (${pts.length} points)\nX = np.array([\n${xStr}\n])\ny = np.array([${yStr}])\n`;
+
+      let curCode = $("#ta").value;
+      // replace make_moons / make_classification / make_blobs / make_circles or top X, y assignment
+      if (/X,\s*y\s*=\s*make_\w+\([^)]*\)/.test(curCode)) {
+        curCode = curCode.replace(/X,\s*y\s*=\s*make_\w+\([^)]*\)/, dataSnippet.trim());
+      } else if (/(?:X|data)\s*=\s*[^;\n]+/.test(curCode)) {
+        curCode = dataSnippet + "\n" + curCode;
+      } else {
+        curCode = dataSnippet + "\n" + curCode;
+      }
+      onInject(curCode);
+      snack(`Injected ${pts.length} custom drawn points!`);
+    };
+  }
+
+  /* ---------------- Arena Battle / Comparison View ---------------- */
+  function arenaView() {
+    const allAlgos = DATA.algorithms;
+    const a1 = allAlgos.find((a) => a.id === "clustering/kmeans") || allAlgos[0];
+    const a2 = allAlgos.find((a) => a.id === "clustering/dbscan") || allAlgos[1];
+
+    const optList = (selId) => allAlgos.map((a) => `<option value="${a.id}" ${a.id === selId ? "selected" : ""}>[${CATS[a.category]?.title || a.category}] ${esc(a.title)}</option>`).join("");
+
+    return {
+      title: "Algorithm Arena · AlgoLab", special: "arena",
+      html: `<div class="crumbs"><a href="#/">Home</a>${ms("chevron_right")}<span>Algorithm Arena</span></div>
+        <div class="arena-wrap">
+          <div class="arena-header">
+            <div>
+              <h1>Algorithm Arena</h1>
+              <p style="color:var(--muted);margin-top:4px">Compare two algorithms side-by-side on performance, decision boundaries, and runtime execution.</p>
+            </div>
+            <button class="btn filled" id="arenaRunBtn">${ms("play_arrow")}<span>Run Battle Comparison</span></button>
+          </div>
+          <div class="arena-selectors">
+            <div><label class="tool-lbl">Algorithm 1:</label><select class="arena-select" id="arenaSel1">${optList(a1.id)}</select></div>
+            <div class="arena-vs">VS</div>
+            <div><label class="tool-lbl">Algorithm 2:</label><select class="arena-select" id="arenaSel2">${optList(a2.id)}</select></div>
+          </div>
+          <div class="arena-grid">
+            <div class="arena-col" id="arenaCol1">
+              <div class="arena-col-head"><span id="arenaTitle1">${esc(a1.title)}</span><a class="chip" id="arenaLink1" href="#/a/${a1.id}">Open Editor →</a></div>
+              <div class="arena-stats" id="arenaStats1"><span>Speed: <b>--</b></span><span>Complexity: <code id="arenaCx1">${esc(a1.complexity || "O(n)")}</code></span></div>
+              <div class="arena-out" id="arenaOut1"><div class="placeholder">${ms("play_circle")}<b>Press Run Battle</b></div></div>
+            </div>
+            <div class="arena-col" id="arenaCol2">
+              <div class="arena-col-head"><span id="arenaTitle2">${esc(a2.title)}</span><a class="chip" id="arenaLink2" href="#/a/${a2.id}">Open Editor →</a></div>
+              <div class="arena-stats" id="arenaStats2"><span>Speed: <b>--</b></span><span>Complexity: <code id="arenaCx2">${esc(a2.complexity || "O(n)")}</code></span></div>
+              <div class="arena-out" id="arenaOut2"><div class="placeholder">${ms("play_circle")}<b>Press Run Battle</b></div></div>
+            </div>
+          </div>
+        </div>`,
+      after() {
+        const s1 = $("#arenaSel1"), s2 = $("#arenaSel2");
+        const updateCols = () => {
+          const m1 = ALGOS[s1.value], m2 = ALGOS[s2.value];
+          if (m1) { $("#arenaTitle1").textContent = m1.title; $("#arenaLink1").href = `#/a/${m1.id}`; $("#arenaCx1").textContent = m1.complexity || "O(n)"; }
+          if (m2) { $("#arenaTitle2").textContent = m2.title; $("#arenaLink2").href = `#/a/${m2.id}`; $("#arenaCx2").textContent = m2.complexity || "O(n)"; }
+        };
+        s1.onchange = updateCols;
+        s2.onchange = updateCols;
+
+        $("#arenaRunBtn").onclick = async () => {
+          const m1 = ALGOS[s1.value], m2 = ALGOS[s2.value];
+          if (!m1 || !m2) return;
+          $("#arenaRunBtn").disabled = true;
+          $("#arenaOut1").innerHTML = `<div class="placeholder"><span class="ms" style="animation:pulse 1s infinite">hourglass_top</span><b>Running ${esc(m1.title)}...</b></div>`;
+          $("#arenaOut2").innerHTML = `<div class="placeholder"><span class="ms" style="animation:pulse 1s infinite">hourglass_top</span><b>Queued...</b></div>`;
+
+          // Execute algorithm 1
+          const t0_1 = performance.now();
+          runSingleAlgo(m1, (res1) => {
+            const dt1 = ((performance.now() - t0_1) / 1000).toFixed(2);
+            $("#arenaStats1").innerHTML = `<span>Speed: <b>${dt1}s</b></span><span>Complexity: <code>${esc(m1.complexity || "O(n)")}</code></span>`;
+            renderArenaOutput("#arenaOut1", res1);
+
+            // Execute algorithm 2
+            $("#arenaOut2").innerHTML = `<div class="placeholder"><span class="ms" style="animation:pulse 1s infinite">hourglass_top</span><b>Running ${esc(m2.title)}...</b></div>`;
+            const t0_2 = performance.now();
+            runSingleAlgo(m2, (res2) => {
+              const dt2 = ((performance.now() - t0_2) / 1000).toFixed(2);
+              $("#arenaStats2").innerHTML = `<span>Speed: <b>${dt2}s</b></span><span>Complexity: <code>${esc(m2.complexity || "O(n)")}</code></span>`;
+              renderArenaOutput("#arenaOut2", res2);
+              $("#arenaRunBtn").disabled = false;
+              snack(`Battle completed: ${m1.title} (${dt1}s) vs ${m2.title} (${dt2}s)`);
+            });
+          });
+        };
+      },
+    };
+  }
+
+  function runSingleAlgo(algo, callback) {
+    spawn();
+    const runner = (e) => {
+      const msg = e.data;
+      if (msg.type === "done" || msg.type === "error" || msg.type === "stopped") {
+        state.worker.removeEventListener("message", runner);
+        callback(msg);
+      }
+    };
+    state.worker.addEventListener("message", runner);
+    state.worker.postMessage({ type: "run", code: algo.code, id: algo.id });
+  }
+
+  function renderArenaOutput(targetId, res) {
+    const el = $(targetId);
+    if (!el) return;
+    if (res.figures && res.figures.length) {
+      el.innerHTML = res.figures.map((f) => `<img src="data:image/png;base64,${f}" alt="Battle result plot">`).join("");
+    } else if (res.type === "error") {
+      el.innerHTML = `<div class="errbox"><b>Error:</b> ${esc(res.error?.message || "Execution failed")}</div>`;
+    } else {
+      el.innerHTML = `<pre style="padding:10px;font-size:12px;overflow:auto;max-height:220px">${esc(res.stdout || "Done without figures.")}</pre>`;
+    }
   }
 
   /* ---------------- Python runtime control ---------------- */
