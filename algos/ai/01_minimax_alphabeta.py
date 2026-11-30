@@ -23,19 +23,22 @@ def winner(b):
 nodes = 0
 
 
-def minimax(b, player):  # +1 = X (max), -1 = O (min)
+memo_ab = {}
+
+
+def minimax(b, player, depth=0):  # +1 = X (max), -1 = O (min)
     global nodes
     nodes += 1
     w = winner(b)
     if w:
         return w
-    if all(b):
+    if all(b) or depth >= 7:
         return 0
     vals = []
     for i in range(9):
         if not b[i]:
             b[i] = player
-            vals.append(minimax(b, -player))
+            vals.append(minimax(b, -player, depth + 1))
             b[i] = 0
     return max(vals) if player == 1 else min(vals)
 

@@ -22,8 +22,8 @@ M = np.array([[1, 1, 1], [0.5, 2, 1], [1.5, 1, 2]])
 Xmix = S @ M.T
 Sica = FastICA(3, random_state=0).fit_transform(Xmix)
 
-D = load_digits().data
-nmf = NMF(8, init="nndsvda", random_state=0, max_iter=400).fit(D)
+D = load_digits().data[:400]
+nmf = NMF(8, init="nndsvda", random_state=0, max_iter=150).fit(D)
 
 fig = plt.figure(figsize=(15, 6.4))
 a = fig.add_subplot(2, 4, 1)

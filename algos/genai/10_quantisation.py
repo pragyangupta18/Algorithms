@@ -13,16 +13,16 @@ from sklearn.model_selection import train_test_split
 
 rng = np.random.default_rng(0)
 X, y = load_digits(return_X_y=True)
-X = X / 16.0
+X, y = X[:600] / 16.0, y[:600]
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)
 Y = np.eye(10)[ytr]
 
 # train a small float32 MLP
-W1 = rng.normal(0, 0.2, (64, 96)).astype(np.float32)
-b1 = np.zeros(96, np.float32)
-W2 = rng.normal(0, 0.2, (96, 10)).astype(np.float32)
+W1 = rng.normal(0, 0.2, (64, 48)).astype(np.float32)
+b1 = np.zeros(48, np.float32)
+W2 = rng.normal(0, 0.2, (48, 10)).astype(np.float32)
 b2 = np.zeros(10, np.float32)
-for _ in range(400):
+for _ in range(150):
     h = np.maximum(0, Xtr @ W1 + b1)
     z = h @ W2 + b2
     p = np.exp(z - z.max(1, keepdims=True))

@@ -12,9 +12,9 @@ import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 
 rng = np.random.default_rng(0)
-n, d, nq = 6000, 32, 100
-centers = rng.normal(0, 3, (40, d))
-X = centers[rng.integers(0, 40, n)] + rng.normal(0, 1, (n, d))
+n, d, nq = 2000, 24, 50
+centers = rng.normal(0, 3, (30, d))
+X = centers[rng.integers(0, 30, n)] + rng.normal(0, 1, (n, d))
 X /= np.linalg.norm(X, axis=1, keepdims=True)
 Q = X[rng.choice(n, nq, replace=False)] + rng.normal(0, 0.02, (nq, d))
 Q /= np.linalg.norm(Q, axis=1, keepdims=True)
@@ -27,7 +27,7 @@ def recall(found):
 
 
 # --- IVF: k-means partition, scan only nprobe clusters
-nlist = 64
+nlist = 32
 km = KMeans(nlist, n_init=1, random_state=0).fit(X)
 cells = [np.where(km.labels_ == c)[0] for c in range(nlist)]
 cen = km.cluster_centers_ / np.linalg.norm(km.cluster_centers_, axis=1, keepdims=True)

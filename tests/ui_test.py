@@ -29,8 +29,8 @@ with sync_playwright() as p:
     pg.wait_for_selector(".hero h1")
     check("home renders hero", "work" in pg.inner_text(".hero h1"))
     n_cats = pg.locator(".grid").first.locator(".card").count()
-    check("home shows 15 topic cards", n_cats == 15, str(n_cats))
-    check("drawer lists 15 categories + roadmap", pg.locator("#drawer [data-cat]").count() == 15)
+    check("home shows 17 topic cards", n_cats == 17, str(n_cats))
+    check("drawer lists 17 categories + roadmap", pg.locator("#drawer [data-cat]").count() == 17)
     check("roadmap link in drawer", pg.is_visible("#drawer [data-nav=roadmap]"))
     pg.screenshot(path=f"{OUT}/home.png")
 
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     pg.click("#drawer [data-nav=roadmap]")
     pg.wait_for_selector(".rm-timeline")
     n_stages = pg.locator(".rm-stage").count()
-    check("roadmap renders 10 stages", n_stages == 10, str(n_stages))
+    check("roadmap renders 12 stages", n_stages == 12, str(n_stages))
     check("roadmap summary bar present", "Your progress" in pg.inner_text(".rm-summary"))
     # toggle one progress item
     pg.click(".rm-stage:first-child .rm-check:first-child")
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "/#/c/genai")
     pg.wait_for_selector(".page-head h1")
     n_genai = pg.locator("#algoGrid .card").count()
-    check("GenAI category lists 10 algos", n_genai == 10, str(n_genai))
+    check("GenAI category lists 15 algos", n_genai == 15, str(n_genai))
     pg.screenshot(path=f"{OUT}/category_genai.png")
 
     # 4. Category: Clustering with filter

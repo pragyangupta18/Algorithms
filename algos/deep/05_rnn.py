@@ -10,9 +10,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 rng = np.random.default_rng(0)
-t = np.arange(0, 60, 0.2)
+t = np.arange(0, 36, 0.3)
 series = np.sin(t) + 0.5 * np.sin(2.3 * t)
-L, H = 20, 24
+L, H = 16, 20
 Xs = np.array([series[i : i + L] for i in range(len(series) - L - 1)])
 Ys = np.array([series[i + 1 : i + L + 1] for i in range(len(series) - L - 1)])
 split = int(0.75 * len(Xs))
@@ -34,7 +34,7 @@ def run(x, keep=False):
 
 
 loss_hist = []
-for epoch in range(60):
+for epoch in range(25):
     tot = 0
     for i in rng.permutation(split):
         x, y = Xs[i], Ys[i]

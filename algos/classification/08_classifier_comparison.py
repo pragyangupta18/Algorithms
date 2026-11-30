@@ -40,7 +40,7 @@ sets = [
 fig, axes = plt.subplots(3, len(models) + 1, figsize=(2.2 * (len(models) + 1), 6.6))
 for r, (X, y) in enumerate(sets):
     X = StandardScaler().fit_transform(X)
-    gx, gy = np.meshgrid(np.linspace(-2.5, 2.5, 150), np.linspace(-2.5, 2.5, 150))
+    gx, gy = np.meshgrid(np.linspace(-2.5, 2.5, 80), np.linspace(-2.5, 2.5, 80))
     axes[r, 0].scatter(*X.T, c=y, cmap="coolwarm", s=14)
     axes[r, 0].set(xticks=[], yticks=[])
     if r == 0:

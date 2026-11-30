@@ -14,12 +14,12 @@ from sklearn.manifold import TSNE
 from sklearn.decomposition import PCA
 
 d = load_digits()
-X, y = d.data[:900], d.target[:900]
+X, y = d.data[:300], d.target[:300]
 fig, ax = plt.subplots(1, 4, figsize=(15, 3.8))
 ax[0].scatter(*PCA(2).fit_transform(X).T, c=y, cmap="tab10", s=6)
 ax[0].set_title("PCA (for contrast)")
-for a, p in zip(ax[1:], (5, 30, 80)):
-    Z = TSNE(2, perplexity=p, init="pca", random_state=0, max_iter=500).fit_transform(X)
+for a, p in zip(ax[1:], (5, 30, 60)):
+    Z = TSNE(2, perplexity=p, init="pca", random_state=0, max_iter=300).fit_transform(X)
     a.scatter(*Z.T, c=y, cmap="tab10", s=6)
     a.set_title(f"t-SNE perplexity={p}")
 plt.show()

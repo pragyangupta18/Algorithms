@@ -14,18 +14,19 @@ from sklearn.naive_bayes import GaussianNB
 from sklearn.model_selection import learning_curve, validation_curve, GridSearchCV
 
 X, y = load_digits(return_X_y=True)
+X, y = X[:500], y[:500]
 fig, ax = plt.subplots(1, 4, figsize=(16, 3.8))
 for a, (name, m) in zip(
     ax[:2], [("Naive Bayes (high bias)", GaussianNB()), ("RBF-SVM (better fit)", SVC(gamma=0.001))]
 ):
-    sz, tr, va = learning_curve(m, X, y, cv=5, train_sizes=np.linspace(0.1, 1, 6), random_state=0)
+    sz, tr, va = learning_curve(m, X, y, cv=3, train_sizes=np.linspace(0.2, 1, 4), random_state=0)
     a.plot(sz, tr.mean(1), "o-", label="train")
     a.plot(sz, va.mean(1), "o-", label="validation")
     a.fill_between(sz, va.mean(1) - va.std(1), va.mean(1) + va.std(1), alpha=0.15)
     a.set(title=name, xlabel="training examples", ylim=(0.7, 1.02))
     a.legend()
-g = np.logspace(-5, -1, 8)
-tr, va = validation_curve(SVC(), X, y, param_name="gamma", param_range=g, cv=4)
+g = np.logspace(-4, -1, 5)
+tr, va = validation_curve(SVC(), X, y, param_name="gamma", param_range=g, cv=3)
 ax[2].semilogx(g, tr.mean(1), "o-", label="train")
 ax[2].semilogx(g, va.mean(1), "o-", label="validation")
 ax[2].set(title="Validation curve: SVM gamma", xlabel="gamma")

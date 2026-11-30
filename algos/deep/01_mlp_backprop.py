@@ -35,8 +35,8 @@ def forward(x):
     return a
 
 
-loss_hist, acc_hist, lr = [], [], 0.5
-for epoch in range(1500):
+loss_hist, acc_hist, lr = [], [], 0.8
+for epoch in range(500):
     a = forward(X)
     loss_hist.append(-np.log(a[-1][range(len(y)), y] + 1e-9).mean())
     acc_hist.append((a[-1].argmax(1) == y).mean())
@@ -51,7 +51,7 @@ for epoch in range(1500):
         b[i] -= lr * gb
 print(f"final loss {loss_hist[-1]:.3f}, accuracy {acc_hist[-1]:.3f}")
 
-gx, gy = np.meshgrid(np.linspace(-1.2, 1.2, 250), np.linspace(-1.2, 1.2, 250))
+gx, gy = np.meshgrid(np.linspace(-1.2, 1.2, 120), np.linspace(-1.2, 1.2, 120))
 Z = forward(np.c_[gx.ravel(), gy.ravel()])[-1].argmax(1).reshape(gx.shape)
 fig, ax = plt.subplots(1, 3, figsize=(13, 3.9))
 ax[0].contourf(gx, gy, Z, cmap="Set2", alpha=0.6)

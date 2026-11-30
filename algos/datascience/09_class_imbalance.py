@@ -15,7 +15,7 @@ from sklearn.metrics import average_precision_score, f1_score, precision_recall_
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import NearestNeighbors
 
-X, y = make_classification(12000, 12, n_informative=5, weights=[0.98, 0.02], class_sep=1.0, flip_y=0.01, random_state=0)
+X, y = make_classification(2000, 10, n_informative=5, weights=[0.96, 0.04], class_sep=1.0, flip_y=0.01, random_state=0)
 Xtr, Xte, ytr, yte = train_test_split(X, y, stratify=y, test_size=0.4, random_state=0)
 print(f"positives: {y.mean()*100:.1f}% of data | a model that always says 'negative' has accuracy {1-yte.mean():.3f}")
 
@@ -40,17 +40,17 @@ def undersample(X, y, seed=0):
 
 
 def lr():
-    return LogisticRegression(max_iter=500)
+    return LogisticRegression(max_iter=300)
 
 
 Xs, ys = smote(Xtr, ytr)
 Xu, yu = undersample(Xtr, ytr)
 experiments = {
-    "plain": (LogisticRegression(max_iter=500), Xtr, ytr),
-    "class weights": (LogisticRegression(max_iter=500, class_weight="balanced"), Xtr, ytr),
+    "plain": (LogisticRegression(max_iter=300), Xtr, ytr),
+    "class weights": (LogisticRegression(max_iter=300, class_weight="balanced"), Xtr, ytr),
     "SMOTE": (lr(), Xs, ys),
     "undersample": (lr(), Xu, yu),
-    "RF balanced": (RandomForestClassifier(150, class_weight="balanced_subsample", min_samples_leaf=3, random_state=0, n_jobs=1), Xtr, ytr),
+    "RF balanced": (RandomForestClassifier(35, class_weight="balanced_subsample", min_samples_leaf=3, random_state=0, n_jobs=1), Xtr, ytr),
 }
 rows = {}
 print(f"{'method':14s} {'acc':>6s} {'prec':>6s} {'recall':>7s} {'F1':>6s} {'PR-AUC':>7s}")

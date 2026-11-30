@@ -18,17 +18,17 @@ from sklearn.ensemble import (
 )
 from sklearn.model_selection import cross_val_score
 
-X, y = make_classification(2500, 20, n_informative=8, n_redundant=4, flip_y=0.05, random_state=0)
+X, y = make_classification(800, 16, n_informative=6, n_redundant=3, flip_y=0.05, random_state=0)
 models = {
-    "Random Forest": RandomForestClassifier(100, random_state=0),
-    "Extra Trees": ExtraTreesClassifier(100, random_state=0),
-    "Gradient Boosting": GradientBoostingClassifier(n_estimators=100, random_state=0),
-    "Hist Gradient Boosting": HistGradientBoostingClassifier(max_iter=100, random_state=0),
+    "Random Forest": RandomForestClassifier(30, random_state=0),
+    "Extra Trees": ExtraTreesClassifier(30, random_state=0),
+    "Gradient Boosting": GradientBoostingClassifier(n_estimators=30, random_state=0),
+    "Hist Gradient Boosting": HistGradientBoostingClassifier(max_iter=30, random_state=0),
 }
 names, acc, secs = [], [], []
 for n, m in models.items():
     t = time.time()
-    s = cross_val_score(m, X, y, cv=4)
+    s = cross_val_score(m, X, y, cv=3)
     dt = time.time() - t
     names.append(n)
     acc.append(s.mean())

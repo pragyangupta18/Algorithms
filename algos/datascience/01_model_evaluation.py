@@ -21,11 +21,11 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-X, y = make_classification(4000, 12, n_informative=5, weights=[0.95], flip_y=0.02, random_state=0)
+X, y = make_classification(1000, 10, n_informative=5, weights=[0.92], flip_y=0.02, random_state=0)
 Xtr, Xte, ytr, yte = train_test_split(X, y, stratify=y, random_state=0)
 models = {
-    "Logistic": LogisticRegression(max_iter=500),
-    "Forest": RandomForestClassifier(150, random_state=0),
+    "Logistic": LogisticRegression(max_iter=300),
+    "Forest": RandomForestClassifier(40, random_state=0),
 }
 for m in models.values():
     m.fit(Xtr, ytr)

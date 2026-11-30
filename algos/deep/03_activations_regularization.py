@@ -25,13 +25,13 @@ X, y = make_moons(50, noise=0.4, random_state=0)
 Xte, yte = make_moons(600, noise=0.4, random_state=1)
 
 
-def train(drop=0.0, wd=0.0, epochs=2500, H=200, lr=0.15):
+def train(drop=0.0, wd=0.0, epochs=600, H=80, lr=0.2):
     w1 = rng.normal(0, 0.7, (2, H))
     b1 = np.zeros(H)
     w2 = rng.normal(0, 0.7, (H, 1))
     b2 = 0.0
     tr, te = [], []
-    for _ in range(epochs):
+    for ep in range(epochs):
         h = np.maximum(0, X @ w1 + b1)
         mask = (rng.random(h.shape) > drop) / (1 - drop) if drop else 1
         hd = h * mask
@@ -44,9 +44,10 @@ def train(drop=0.0, wd=0.0, epochs=2500, H=200, lr=0.15):
         b1 -= lr * dh.sum(0)
         w2 -= lr * gw2
         b2 -= lr * db2
-        pred = lambda A: (1 / (1 + np.exp(-(np.maximum(0, A @ w1 + b1) @ w2 + b2))))[:, 0] > 0.5
-        tr.append((pred(X) == y).mean())
-        te.append((pred(Xte) == yte).mean())
+        if ep % 3 == 0:
+            pred = lambda A: (1 / (1 + np.exp(-(np.maximum(0, A @ w1 + b1) @ w2 + b2))))[:, 0] > 0.5
+            tr.append((pred(X) == y).mean())
+            te.append((pred(Xte) == yte).mean())
     return tr, te
 
 

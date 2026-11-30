@@ -12,15 +12,15 @@ import matplotlib.pyplot as plt
 from sklearn.datasets import make_moons
 
 rng = np.random.default_rng(0)
-data = make_moons(2500, noise=0.06, random_state=0)[0]
+data = make_moons(1200, noise=0.06, random_state=0)[0]
 data = (data - data.mean(0)) / data.std(0)
-T = 40
+T = 30
 betas = np.linspace(1e-3, 0.18, T)
 alphas = 1 - betas
 abar = np.cumprod(alphas)
 
 # network: input (x, y, t/T) -> hidden -> hidden -> predicted noise (2)
-H = 96
+H = 48
 W1 = rng.normal(0, 0.5, (9, H))
 b1 = np.zeros(H)
 W2 = rng.normal(0, 0.15, (H, H))
@@ -55,10 +55,10 @@ def dsilu(h):
 
 losses = []
 step = 0
-for step in range(1, 2501):
-    ix = rng.integers(0, len(data), 256)
+for step in range(1, 601):
+    ix = rng.integers(0, len(data), 128)
     x0 = data[ix]
-    t = rng.integers(0, T, 256)
+    t = rng.integers(0, T, 128)
     eps = rng.normal(size=x0.shape)
     xt = np.sqrt(abar[t])[:, None] * x0 + np.sqrt(1 - abar[t])[:, None] * eps
     out, (inp, h1, a1, h2, a2) = net(xt, t, True)
@@ -76,7 +76,7 @@ for step in range(1, 2501):
     for i, (p, g) in enumerate(zip(params, [g1, gb1, g2, gb2, g3, gb3])):
         mom[i] = 0.9 * mom[i] + 0.1 * g
         vel[i] = 0.999 * vel[i] + 0.001 * g * g
-        p -= 2e-3 * (mom[i] / (1 - 0.9**step)) / (np.sqrt(vel[i] / (1 - 0.999**step)) + 1e-8)
+        p -= 4e-3 * (mom[i] / (1 - 0.9**step)) / (np.sqrt(vel[i] / (1 - 0.999**step)) + 1e-8)
 print(f"denoising loss {np.mean(losses[:50]):.3f} -> {np.mean(losses[-50:]):.3f} (predicting pure noise = 1.0)")
 
 
@@ -94,23 +94,23 @@ def sample(n, snaps=()):
     return x, saved
 
 
-gen, saved = sample(1500, snaps=(39, 30, 20, 10, 5))
+gen, saved = sample(800, snaps=(29, 20, 10, 5))
 
 
 def nn_dist(a, b):
     return np.mean([np.sqrt(((b - p) ** 2).sum(1)).min() for p in a[:300]])
 
 
-print(f"mean distance of generated points to the real data: {nn_dist(gen, data):.3f} (noise start: {nn_dist(saved[39], data):.3f})")
+print(f"mean distance of generated points to the real data: {nn_dist(gen, data):.3f} (noise start: {nn_dist(saved[29], data):.3f})")
 
 fig, ax = plt.subplots(2, 4, figsize=(14, 6.6))
 ax[0, 0].scatter(*data.T, s=3)
 ax[0, 0].set_title("Real data")
-for i, tt in enumerate([5, 15, 30]):
+for i, tt in enumerate([5, 15, 25]):
     xt = np.sqrt(abar[tt]) * data + np.sqrt(1 - abar[tt]) * rng.normal(size=data.shape)
     ax[0, i + 1].scatter(*xt.T, s=3, c="C1")
     ax[0, i + 1].set_title(f"Forward: noised to t={tt}")
-for a_, (t_, ttl) in zip(ax[1, :3], [(39, "Reverse: start = noise"), (20, "t=20"), (5, "t=5")]):
+for a_, (t_, ttl) in zip(ax[1, :3], [(29, "Reverse: start = noise"), (20, "t=20"), (5, "t=5")]):
     a_.scatter(*saved[t_].T, s=3, c="C2")
     a_.set_title(ttl)
 ax[1, 3].scatter(*gen.T, s=3, c="C3")

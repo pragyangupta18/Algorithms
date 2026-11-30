@@ -16,26 +16,24 @@ B = rng.normal(106, 15, 80)
 t, p = stats.ttest_ind(A, B, equal_var=False)
 u = stats.mannwhitneyu(A, B).pvalue
 d = (B.mean() - A.mean()) / np.sqrt((A.var(ddof=1) + B.var(ddof=1)) / 2)
-boots = [rng.choice(B, 80).mean() - rng.choice(A, 80).mean() for _ in range(5000)]
+b_samples = rng.choice(B, (1000, 80)).mean(1) - rng.choice(A, (1000, 80)).mean(1)
+boots = b_samples.tolist()
 ci = np.percentile(boots, [2.5, 97.5])
 print(f"Welch t = {t:.2f}, p = {p:.4f} | Mann-Whitney p = {u:.4f} | Cohen's d = {d:.2f}")
 print(f"mean difference {B.mean() - A.mean():.2f}, bootstrap 95% CI [{ci[0]:.2f}, {ci[1]:.2f}]")
 
 
-def power(n, delta=6, sd=15, sims=600):
-    return np.mean(
-        [
-            stats.ttest_ind(rng.normal(0, sd, n), rng.normal(delta, sd, n)).pvalue < 0.05
-            for _ in range(sims)
-        ]
-    )
+def power(n, delta=6, sd=15, sims=100):
+    s1 = rng.normal(0, sd, (sims, n))
+    s2 = rng.normal(delta, sd, (sims, n))
+    return np.mean(stats.ttest_ind(s1, s2, axis=1).pvalue < 0.05)
 
 
 ns = [10, 20, 40, 80, 160, 320]
 pw = [power(n) for n in ns]
-fp = np.mean(
-    [stats.ttest_ind(rng.normal(0, 1, 30), rng.normal(0, 1, 30)).pvalue < 0.05 for _ in range(2000)]
-)
+s0a = rng.normal(0, 1, (300, 30))
+s0b = rng.normal(0, 1, (300, 30))
+fp = np.mean(stats.ttest_ind(s0a, s0b, axis=1).pvalue < 0.05)
 print(f"false-positive rate when there is NO effect: {fp:.3f} (should be ≈ 0.05)")
 
 fig, ax = plt.subplots(1, 4, figsize=(16, 3.8))

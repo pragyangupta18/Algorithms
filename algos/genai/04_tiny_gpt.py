@@ -19,7 +19,7 @@ chars = sorted(set(text))
 V = len(chars)
 ci = {c: i for i, c in enumerate(chars)}
 data = np.array([ci[c] for c in text])
-T, D, H, B = 24, 32, 64, 32
+T, D, H, B = 24, 24, 32, 16
 rng = np.random.default_rng(0)
 g = lambda *s, sc=0.08: rng.normal(0, sc, s)
 P = {
@@ -92,18 +92,18 @@ def loss_and_grads(tok, tgt):
 m = {k: np.zeros_like(v) for k, v in P.items()}
 vv = {k: np.zeros_like(v) for k, v in P.items()}
 hist = []
-for step in range(1, 701):
+for step in range(1, 251):
     ix = rng.integers(0, len(data) - T - 1, B)
     tok = np.stack([data[i : i + T] for i in ix])
     tgt = np.stack([data[i + 1 : i + T + 1] for i in ix])
     loss, G = loss_and_grads(tok, tgt)
-    lr = 3e-3 * (0.2 + 0.8 * min(1, step / 50))
+    lr = 5e-3 * (0.2 + 0.8 * min(1, step / 30))
     for k_ in P:  # Adam
         m[k_] = 0.9 * m[k_] + 0.1 * G[k_]
         vv[k_] = 0.999 * vv[k_] + 0.001 * G[k_] ** 2
         P[k_] -= lr * (m[k_] / (1 - 0.9**step)) / (np.sqrt(vv[k_] / (1 - 0.999**step)) + 1e-8)
     hist.append(loss)
-    if step in (1, 100, 300, 700):
+    if step in (1, 50, 150, 250):
         print(f"step {step:3d}  loss {loss:.3f}  (random guess = {np.log(V):.3f})")
 
 

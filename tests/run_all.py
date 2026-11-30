@@ -3,14 +3,25 @@
 Usage: python3 tests/run_all.py [substring-filter]
 """
 
+import os
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TIMEOUT = 120
+TIMEOUT = 45
+
+ENV = {
+    **os.environ,
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "MPLBACKEND": "Agg",
+}
 
 RUNNER = r"""
 import sys
@@ -30,6 +41,7 @@ def run(path: Path):
             text=True,
             timeout=TIMEOUT,
             cwd=ROOT,
+            env=ENV,
         )
     except subprocess.TimeoutExpired:
         return path, False, TIMEOUT, 0, "TIMEOUT"
@@ -47,11 +59,13 @@ def main():
     flt = sys.argv[1] if len(sys.argv) > 1 else ""
     files = [f for f in sorted((ROOT / "algos").glob("*/*.py")) if flt in str(f)]
     bad = 0
-    with ThreadPoolExecutor(max_workers=1) as ex:
-        for path, ok, dt, figs, err in ex.map(run, files):
+    with ProcessPoolExecutor(max_workers=6) as ex:
+        futures = {ex.submit(run, f): f for f in files}
+        for fut in as_completed(futures):
+            path, ok, dt, figs, err = fut.result()
             warn = "" if figs > 0 else "  (no figure!)"
             status = "ok  " if ok else "FAIL"
-            print(f"{status} {dt:5.1f}s figs={figs} {path.relative_to(ROOT / 'algos')}{warn} {err}")
+            print(f"{status} {dt:4.1f}s figs={figs} {path.relative_to(ROOT / 'algos')}{warn} {err}", flush=True)
             if not ok or figs == 0:
                 bad += 1
     print(f"\n{len(files) - bad}/{len(files)} passed")

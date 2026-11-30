@@ -11,10 +11,10 @@ import matplotlib.pyplot as plt
 from sklearn.datasets import load_digits
 from sklearn.decomposition import PCA
 
-X = load_digits().data / 16.0
-y = load_digits().target
+X = load_digits().data[:600] / 16.0
+y = load_digits().target[:600]
 rng = np.random.default_rng(0)
-sizes = [64, 32, 2, 32, 64]
+sizes = [64, 24, 2, 24, 64]
 W = [rng.normal(0, np.sqrt(2 / a), (a, b)) for a, b in zip(sizes[:-1], sizes[1:])]
 B = [np.zeros(b) for b in sizes[1:]]
 act = [np.tanh, lambda z: z, np.tanh, lambda z: 1 / (1 + np.exp(-z))]
@@ -33,7 +33,7 @@ def forward(x):
 
 
 losses, step = [], 0
-for epoch in range(120):
+for epoch in range(40):
     idx = rng.permutation(len(X))
     for s in range(0, len(X), 64):
         xb = X[idx[s : s + 64]]
